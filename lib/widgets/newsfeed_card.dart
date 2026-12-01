@@ -10,6 +10,7 @@ class NewsfeedCard extends StatelessWidget {
   final int? numOfLikes;
   final bool? hasImage;
   final String? avatarPath;
+  final String? imagePath;
 
   const NewsfeedCard({
     super.key,
@@ -19,6 +20,7 @@ class NewsfeedCard extends StatelessWidget {
     this.numOfLikes,
     this.hasImage,
     this.avatarPath,
+    this.imagePath,
   });
 
   @override
@@ -93,8 +95,7 @@ class NewsfeedCard extends StatelessWidget {
               color: Colors.black,
             ),
             SizedBox(height: ScreenUtil().setHeight(5)),
-            if (hasImage == true)
-              const PostImage(path: 'assets/images/iron man bombing.jpg'),
+            if (hasImage == true) PostImage(path: imagePath),
 
             // like count (reactions disregarded per instructions)
             Padding(
@@ -194,23 +195,25 @@ class NewsfeedCard extends StatelessWidget {
   }
 }
 
-/// Post photo area: rounded, full-width asset image (Image widget).
+/// Post photo area: asset image if a path is given, otherwise a Placeholder.
 class PostImage extends StatelessWidget {
-  final String path;
+  final String? path;
 
-  const PostImage({super.key, required this.path});
+  const PostImage({super.key, this.path});
 
   @override
   Widget build(BuildContext context) {
+    final height = ScreenUtil().setHeight(200);
     return ClipRRect(
       borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
-      child: Image.asset(
-        path,
-        width: double.infinity,
-        height: ScreenUtil().setHeight(200),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
-      ),
+      child: path == null
+          ? Placeholder(fallbackHeight: height, color: fbLightPrimary)
+          : Image.asset(
+              path!,
+              width: double.infinity,
+              height: height,
+              fit: BoxFit.cover,
+            ),
     );
   }
 }
