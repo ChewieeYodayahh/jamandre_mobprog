@@ -13,6 +13,7 @@ class NewsfeedScreen extends StatelessWidget {
           postContent: 'I can do this all day! #AvengersAssemble',
           date: '2 hours ago',
           numOfLikes: 10,
+          avatarPath: 'assets/images/steve rogers avatar.jpg',
         ),
         NewsfeedCard(
           userName: 'Tony Stark',
@@ -20,6 +21,7 @@ class NewsfeedScreen extends StatelessWidget {
           date: 'December 1, 2023',
           numOfLikes: 3000,
           hasImage: true,
+          avatarPath: 'assets/images/iron man avatar.jpg',
         ),
       ],
     );

@@ -9,6 +9,7 @@ class NewsfeedCard extends StatelessWidget {
   final String date;
   final int? numOfLikes;
   final bool? hasImage;
+  final String? avatarPath;
 
   const NewsfeedCard({
     super.key,
@@ -17,6 +18,7 @@ class NewsfeedCard extends StatelessWidget {
     required this.date,
     this.numOfLikes,
     this.hasImage,
+    this.avatarPath,
   });
 
   @override
@@ -36,7 +38,20 @@ class NewsfeedCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                const Icon(Icons.person),
+                // photo if given, otherwise first-letter fallback
+                CircleAvatar(
+                  backgroundColor: fbPrimary,
+                  backgroundImage:
+                      avatarPath != null ? AssetImage(avatarPath!) : null,
+                  child: avatarPath == null
+                      ? CustomText(
+                          text: userName[0],
+                          fontSize: screenUtilFontUserNameSize,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        )
+                      : null,
+                ),
                 SizedBox(width: screenUtilWidth),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,64 +93,89 @@ class NewsfeedCard extends StatelessWidget {
               color: Colors.black,
             ),
             SizedBox(height: ScreenUtil().setHeight(5)),
-            hasImage == true
-                ? const Image(image: AssetImage('assets/images/iron man bombing.jpg'))
-                : const SizedBox.shrink(),
+            if (hasImage == true)
+              const PostImage(path: 'assets/images/iron man bombing.jpg'),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // like count (reactions disregarded per instructions)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: ScreenUtil().setHeight(6)),
+              child: Row(
+                children: [
+                  const CircleAvatar(
+                    radius: 9,
+                    backgroundColor: fbPrimary,
+                    child: Icon(Icons.thumb_up, size: 11, color: Colors.white),
+                  ),
+                  SizedBox(width: ScreenUtil().setWidth(5)),
+                  CustomText(
+                    text: '${numOfLikes ?? 0}',
+                    fontSize: ScreenUtil().setSp(12),
+                    color: Colors.grey,
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                TextButton.icon(
-                  onPressed: () {
-                    // print('Like button pressed');
-                  },
-                  icon: const Icon(Icons.thumb_up, color: fbPrimary),
-                  label: CustomText(
-                    text: numOfLikes.toString(),
-                    fontSize: ScreenUtil().setSp(12),
-                    color: fbDarkPrimary,
-                  ),
-                ),
-                CustomText(
-                  text: 'Comment',
-                  fontSize: ScreenUtil().setSp(12),
-                  color: fbDarkPrimary,
-                ),
-                TextButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.redo, color: fbDarkPrimary),
-                  label: CustomText(
-                    text: 'Share',
-                    fontSize: ScreenUtil().setSp(12),
-                    color: fbDarkPrimary,
-                  ),
-                ),
+                PostAction(icon: Icons.thumb_up_outlined, label: 'Like'),
+                PostAction(icon: Icons.chat_bubble_outline, label: 'Comment'),
+                PostAction(icon: Icons.share_outlined, label: 'Share'),
               ],
+            ),
+            const Divider(height: 1),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CustomText(
+                    text: 'Most relevant',
+                    fontSize: ScreenUtil().setSp(12),
+                    color: Colors.grey,
+                  ),
+                  const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                ],
+              ),
             ),
             Row(
               children: [
-                const Icon(Icons.person),
+                const CircleAvatar(radius: 14, child: Icon(Icons.person, size: 18)),
                 SizedBox(width: ScreenUtil().setWidth(10)),
-                Container(
-                  padding: EdgeInsets.fromLTRB(
-                    ScreenUtil().setWidth(10),
-                    0,
-                    0,
-                    0,
-                  ),
-                  alignment: Alignment.centerLeft,
-                  height: ScreenUtil().setHeight(25),
-                  width: ScreenUtil().setWidth(330),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(ScreenUtil().setSp(10)),
+                Expanded(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ScreenUtil().setWidth(10),
                     ),
-                  ),
-                  child: CustomText(
-                    text: 'Write a comment...',
-                    fontSize: ScreenUtil().setSp(11),
-                    color: Colors.grey,
+                    height: ScreenUtil().setHeight(28),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[200],
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(ScreenUtil().setSp(14)),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: CustomText(
+                            text: 'Write a comment...',
+                            fontSize: ScreenUtil().setSp(11),
+                            color: Colors.grey,
+                          ),
+                        ),
+                        for (final icon in const [
+                          Icons.sticky_note_2_outlined,
+                          Icons.emoji_emotions_outlined,
+                          Icons.camera_alt_outlined,
+                          Icons.gif_box_outlined,
+                        ])
+                          Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Icon(icon, size: 16, color: Colors.grey),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -149,6 +189,48 @@ class NewsfeedCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Post photo area: rounded, full-width asset image (Image widget).
+class PostImage extends StatelessWidget {
+  final String path;
+
+  const PostImage({super.key, required this.path});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
+      child: Image.asset(
+        path,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+      ),
+    );
+  }
+}
+
+/// Icon + label button used for Like / Comment / Share.
+class PostAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const PostAction({super.key, required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () {},
+      icon: Icon(icon, color: fbDarkPrimary),
+      label: CustomText(
+        text: label,
+        fontSize: ScreenUtil().setSp(12),
+        color: fbDarkPrimary,
       ),
     );
   }
