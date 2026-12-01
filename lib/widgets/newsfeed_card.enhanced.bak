@@ -1,0 +1,194 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:jamandre_mobprog/constants.dart';
+import 'package:jamandre_mobprog/widgets/custom_text.dart';
+
+class NewsfeedCard extends StatelessWidget {
+  final String userName;
+  final String postContent;
+  final String date;
+  final int? numOfLikes;
+  final bool? hasImage;
+
+  const NewsfeedCard({
+    super.key,
+    required this.userName,
+    required this.postContent,
+    required this.date,
+    this.numOfLikes,
+    this.hasImage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenUtilSp = ScreenUtil().setSp(10);
+    final screenUtilWidth = ScreenUtil().setWidth(10);
+    final screenUtilFontUserNameSize = ScreenUtil().setSp(15);
+    final screenUtilIconSize = ScreenUtil().setSp(15);
+
+    return Card(
+      margin: EdgeInsets.all(screenUtilSp),
+      child: Padding(
+        padding: EdgeInsets.all(screenUtilSp),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  backgroundColor: fbPrimary,
+                  child: CustomText(
+                    text: userName[0],
+                    fontSize: screenUtilFontUserNameSize,
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(width: screenUtilWidth),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomText(
+                      text: userName,
+                      fontSize: screenUtilFontUserNameSize,
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        CustomText(
+                          text: date,
+                          fontSize: ScreenUtil().setSp(12),
+                          color: Colors.grey,
+                        ),
+                        SizedBox(width: ScreenUtil().setWidth(3)),
+                        Icon(
+                          Icons.public,
+                          color: Colors.grey,
+                          size: screenUtilIconSize,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                const Icon(Icons.more_horiz),
+              ],
+            ),
+            SizedBox(height: ScreenUtil().setHeight(5)),
+            // post Content
+            CustomText(
+              text: postContent,
+              fontSize: ScreenUtil().setSp(12),
+              color: Colors.black,
+            ),
+            SizedBox(height: ScreenUtil().setHeight(5)),
+            if (hasImage == true)
+              const PostImage(path: 'assets/images/iron man bombing.jpg'),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                PostAction(
+                  icon: Icons.thumb_up,
+                  label: '${numOfLikes ?? 0}',
+                  color: fbPrimary,
+                ),
+                const PostAction(icon: Icons.comment, label: 'Comment'),
+                const PostAction(icon: Icons.redo, label: 'Share'),
+              ],
+            ),
+            Row(
+              children: [
+                const CircleAvatar(radius: 14, child: Icon(Icons.person, size: 18)),
+                SizedBox(width: ScreenUtil().setWidth(10)),
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    ScreenUtil().setWidth(10),
+                    0,
+                    0,
+                    0,
+                  ),
+                  alignment: Alignment.centerLeft,
+                  height: ScreenUtil().setHeight(25),
+                  width: ScreenUtil().setWidth(330),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(ScreenUtil().setSp(10)),
+                    ),
+                  ),
+                  child: CustomText(
+                    text: 'Write a comment...',
+                    fontSize: ScreenUtil().setSp(11),
+                    color: Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: ScreenUtil().setHeight(10)),
+            CustomText(
+              text: 'View all comments',
+              fontSize: ScreenUtil().setSp(12),
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Post photo area: rounded, full-width asset image (Image widget).
+class PostImage extends StatelessWidget {
+  final String path;
+
+  const PostImage({super.key, required this.path});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
+      child: Image.asset(
+        path,
+        width: double.infinity,
+        height: ScreenUtil().setHeight(200),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const Icon(Icons.broken_image),
+      ),
+    );
+  }
+}
+
+/// Icon + label button used for Like / Comment / Share.
+class PostAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  const PostAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.color = fbDarkPrimary,
+    this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: onPressed ?? () {},
+      icon: Icon(icon, color: color),
+      label: CustomText(
+        text: label,
+        fontSize: ScreenUtil().setSp(12),
+        color: fbDarkPrimary,
+      ),
+    );
+  }
+}

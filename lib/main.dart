@@ -1,3 +1,7 @@
+
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:jamandre_mobprog/screens/home_screen.dart';
+import 'package:jamandre_mobprog/screens/newsfeed_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -9,8 +13,21 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return ScreenUtilInit(
+      designSize: const Size(412, 715),
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (_, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: "Facebook Replication",
+          initialRoute: "/home",
+          routes: {
+            "/newsfeed": (context) => const NewsfeedScreen(),
+            "/home": (context) => const HomeScreen(),
+          },
+        );
+      },
     );
   }
 }

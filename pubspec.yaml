@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
     # important! 
   flutter_screenutil: ^5.9.3
+  material_ui: ^1.11.1
+
 
 
 dev_dependencies:
@@ -20,15 +22,17 @@ dev_dependencies:
 
 # important !
 flutter:
-  assets: 
-  - assets/icons 
-  - assets/images 
+  uses-material-design: true
 
-fonts: 
-  - family: Klavika
-    fonts: 
-    - asset: assets/fonts/KlavikaBoldBold.otf
-  - family: Frutiger 
-    fonts: 
-    - asset: assets/fonts/FrutigerLTStd-Roman.otf
-uses-material-design: true
+  assets:
+    - assets/icons/
+    - assets/images/
+
+  fonts:
+    - family: Klavika
+      fonts:
+        - asset: assets/fonts/Klavika-Regular.ttf
+          weight: 700
+    - family: Frutiger
+      fonts:
+        - asset: assets/fonts/FrutigerLTStd-Roman.ttf
