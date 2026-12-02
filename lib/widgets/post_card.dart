@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jamandre_mobprog/constants.dart';
 import 'package:jamandre_mobprog/widgets/custom_text.dart';
 
-class NewsfeedCard extends StatelessWidget {
+class PostCard extends StatelessWidget {
   final String userName;
   final String postContent;
   final String date;
@@ -12,7 +12,7 @@ class NewsfeedCard extends StatelessWidget {
   final String? avatarPath;
   final String? imagePath;
 
-  const NewsfeedCard({
+  const PostCard({
     super.key,
     required this.userName,
     required this.postContent,
@@ -40,14 +40,16 @@ class NewsfeedCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                // photo if given, otherwise first-letter fallback
+                // asset or network photo, first-letter fallback when empty
                 CircleAvatar(
                   backgroundColor: fbPrimary,
-                  backgroundImage:
-                      avatarPath != null ? AssetImage(avatarPath!) : null,
-                  child: avatarPath == null
+                  backgroundImage: imageFrom(avatarPath),
+                  onBackgroundImageError: imageFrom(avatarPath) == null
+                      ? null
+                      : (_, _) {},
+                  child: imageFrom(avatarPath) == null
                       ? CustomText(
-                          text: userName[0],
+                          text: userName.isEmpty ? '?' : userName[0],
                           fontSize: screenUtilFontUserNameSize,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -99,7 +101,9 @@ class NewsfeedCard extends StatelessWidget {
 
             // like count (reactions disregarded per instructions)
             Padding(
-              padding: EdgeInsets.symmetric(vertical: ScreenUtil().setHeight(6)),
+              padding: EdgeInsets.symmetric(
+                vertical: ScreenUtil().setHeight(6),
+              ),
               child: Row(
                 children: [
                   const CircleAvatar(
@@ -142,7 +146,10 @@ class NewsfeedCard extends StatelessWidget {
             ),
             Row(
               children: [
-                const CircleAvatar(radius: 14, child: Icon(Icons.person, size: 18)),
+                const CircleAvatar(
+                  radius: 14,
+                  child: Icon(Icons.person, size: 18),
+                ),
                 SizedBox(width: ScreenUtil().setWidth(10)),
                 Expanded(
                   child: Container(
@@ -195,7 +202,8 @@ class NewsfeedCard extends StatelessWidget {
   }
 }
 
-/// Post photo area: asset image if a path is given, otherwise a Placeholder.
+/// Post photo area: asset or network image, Placeholder when the path is
+/// empty or the image fails to load.
 class PostImage extends StatelessWidget {
   final String? path;
 
@@ -204,15 +212,18 @@ class PostImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = ScreenUtil().setHeight(200);
+    final image = imageFrom(path);
+    final fallback = Placeholder(fallbackHeight: height, color: fbLightPrimary);
     return ClipRRect(
       borderRadius: BorderRadius.circular(ScreenUtil().setSp(8)),
-      child: path == null
-          ? Placeholder(fallbackHeight: height, color: fbLightPrimary)
-          : Image.asset(
-              path!,
+      child: image == null
+          ? fallback
+          : Image(
+              image: image,
               width: double.infinity,
               height: height,
               fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
             ),
     );
   }

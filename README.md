@@ -56,3 +56,15 @@ I used one reusable widget for posts (`NewsfeedCard`) and one for notifications 
 Each post has its own likes and date. A post can show a photo, a `Placeholder`, or nothing if `hasImage` is false. The AppBar title changes with the selected tab, I added a Profile tab, and the app name and new colors are in `constants.dart`.
 
 One challenge was that the Notifications tab opened a page that didn't exist, because the `PageView` only had the newsfeed. I fixed it by adding a page for each tab in the same order as the navigation items.
+
+## Lab Activity 3: discussion
+
+Branch: `jamandre_laboratory_3A`
+
+I renamed `newsfeed_card.dart` to `post_card.dart` (`PostCard`) and `notification_widget.dart` to `custom_info.dart` (`CustomInfo`), then added `profile_screen.dart` and `custom_button.dart`. Since the widgets only take data through their constructors, I could reuse them on another screen without copying code. The newsfeed and the Posts tab of the profile both use `PostCard`. The notifications list and the About tab both use `CustomInfo`. The Follow and Message buttons use `CustomButton` with a different `buttonType`. The Photos tab uses `GridView.builder`. The profile name and the follower and following counts are in `constants.dart`, so the AppBar title and the profile header read the same values.
+
+The first challenge was images. The old card only used `Image.asset`, so a URL or an empty string would crash or leave a blank space. I added an `imageFrom()` helper in `constants.dart`. It returns an `AssetImage` for a local path, a `NetworkImage` for an `http` URL, and `null` when the value is empty. Every widget then shows its own fallback: the first letter of the name, a person or other icon, or a `Placeholder`. `errorBuilder` covers network images that fail to load.
+
+The second challenge was renaming the files. Every import and class name that used the old files had to change, or the app wouldn't build. I updated the imports in each screen and ran `flutter analyze` until it found no issues.
+
+The third challenge was putting a `TabBarView` inside a scrolling profile page. It needs a fixed height there, so I wrapped it in a `SizedBox`. I also set `primary: false` on the photo grid so it doesn't fight the outer scroll view.

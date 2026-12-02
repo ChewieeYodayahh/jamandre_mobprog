@@ -1,4 +1,3 @@
-
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jamandre_mobprog/constants.dart';
 import 'package:jamandre_mobprog/screens/home_screen.dart';

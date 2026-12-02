@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:jamandre_mobprog/constants.dart';
 import 'package:jamandre_mobprog/screens/newsfeed_screen.dart';
 import 'package:jamandre_mobprog/screens/notification_screen.dart';
+import 'package:jamandre_mobprog/screens/profile_screen.dart';
 import 'package:jamandre_mobprog/widgets/custom_text.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final PageController _pageController = PageController();
-  static const _titles = [appName, 'Notifications', 'Profile'];
+  static const _titles = [appName, 'Notifications', profileName];
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: const <Widget>[
           NewsfeedScreen(),
           NotificationScreen(),
-          Center(child: Text('Profile')),
+          ProfileScreen(),
         ],
         onPageChanged: (page) {
           setState(() {
